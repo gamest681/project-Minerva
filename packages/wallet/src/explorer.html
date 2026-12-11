@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minerva test network demo</title>
+  <style>
+    :root {
+      --bg: #efe6d6;
+      --ink: #241c14;
+      --muted: #6d5d4e;
+      --card: #fbf6ee;
+      --line: #e0d3c0;
+      --pine: #234237;
+      --pine-ink: #f4f7f4;
+      --clay: #8a3d28;
+      --ok: #1f6b45;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 400px at 10% -10%, #f7f1e6, transparent 60%),
+        var(--bg);
+      font: 16px/1.45 "Avenir Next", "Segoe UI", sans-serif;
+    }
+    header {
+      background: var(--pine);
+      color: var(--pine-ink);
+      padding: 28px 24px 22px;
+    }
+    header h1 {
+      margin: 0;
+      font-family: Palatino, "Iowan Old Style", Georgia, serif;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      font-size: 28px;
+    }
+    header p { margin: 6px 0 0; }
+    #banner { font-size: 18px; }
+    #notice { color: #f0d2c6; }
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 22px 18px 48px;
+    }
+    .coin-line { color: var(--muted); margin: 0 0 16px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 860px) {
+      .grid, .pair { grid-template-columns: 1fr; }
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 14px 16px;
+    }
+    h2 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    p.help { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+    button, input {
+      font: inherit;
+    }
+    button {
+      background: var(--pine);
+      color: var(--pine-ink);
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    button.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
+    input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .key {
+      margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      word-break: break-all;
+      background: #fff;
+      border-radius: 8px;
+      padding: 8px;
+      border: 1px dashed var(--line);
+    }
+    .balance { font-variant-numeric: tabular-nums; font-weight: 650; }
+    #status {
+      min-height: 1.4em;
+      margin: 12px 0;
+      color: var(--clay);
+    }
+    #status.ok { color: var(--ok); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    footer { margin-top: 16px; color: var(--muted); font-size: 13px; }
+    footer a { color: var(--pine); }
+    .wide { grid-column: 1 / -1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Minerva</h1>
+    <p id="banner">Minerva test network demo</p>
+    <p id="notice">Test coins only. Not real money.</p>
+  </header>
+  <main>
+    <p class="coin-line" id="coin-line">Loading coin name from config/coin.json…</p>
+    <p id="status" role="status"></p>
+    <div class="grid">
+      <section class="wide">
+        <h2>1. Two wallets</h2>
+        <p class="help">Create a pair of test wallets on this machine. Keys stay in this page.</p>
+        <div class="row">
+          <button type="button" id="create-a">Create wallet A</button>
+          <button type="button" id="create-b" class="secondary">Create wallet B</button>
+        </div>
+        <div class="pair">
+          <div id="wallet-a" class="key" hidden></div>
+          <div id="wallet-b" class="key" hidden></div>
+        </div>
+      </section>
+      <section>
+        <h2>2. Faucet</h2>
+        <p class="help" id="faucet-help">Request a drip of test coins. One drip per address during the cooldown.</p>
+        <label for="faucet-address">Address</label>
+        <input id="faucet-address" autocomplete="off" spellcheck="false" placeholder="liam1…">
+        <div class="row">
+          <button type="button" id="faucet-a" disabled>Drip to wallet A</button>
+          <button type="button" id="faucet-go">Request test coins</button>
+        </div>
+      </section>
+      <section>
+        <h2>3. Send</h2>
+        <p class="help">Send a whole number of test coins. The node signs this on localhost.</p>
+        <form id="send-form">
+          <label for="send-key">Sender test private key</label>
+          <input id="send-key" autocomplete="off" spellcheck="false">
+          <label for="send-to">Recipient address</label>
+          <input id="send-to" autocomplete="off" spellcheck="false">
+          <label for="send-amount">Whole test coins</label>
+          <input id="send-amount" inputmode="numeric" value="1">
+          <div class="row">
+            <button type="submit" id="send">Send test coins</button>
+          </div>
+        </form>
+      </section>
+      <section class="wide">
+        <h2>Address</h2>
+        <form id="lookup-form" class="row">
+          <input id="lookup-address" autocomplete="off" spellcheck="false" placeholder="liam1…">
+          <button type="submit" class="secondary">Look up</button>
+        </form>
+        <p id="lookup-result" class="help"></p>
+      </section>
+      <section class="wide">
+        <h2>Transactions</h2>
+        <div class="row">
+          <button type="button" id="refresh" class="secondary">Refresh</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>When</th><th>From</th><th>To</th><th>Amount</th><th>Id</th></tr>
+          </thead>
+          <tbody id="tx-rows"></tbody>
+        </table>
+        <p id="tx-empty" class="help">No test transfers yet.</p>
+      </section>
+    </div>
+    <footer>
+      Explorer JSON:
+      <a href="/health">/health</a>
+      <a href="/txs">/txs</a>
+      <a href="/tx/:id">/tx/:id</a>
+      <a href="/address/:address">/address/:address</a>
+    </footer>
+  </main>
+  <script>
+    const state = { health: null, a: null, b: null };
+
+    function setStatus(message, ok) {
+      const el = document.querySelector("#status");
+      el.textContent = message || "";
+      el.className = ok ? "ok" : "";
+    }
+
+    async function api(pathname, options) {
+      const response = await fetch(pathname, options);
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || ("request failed (" + response.status + ")"));
+      }
+      return data;
+    }
+
+    function formatMicros(micros, scale) {
+      const neg = micros < 0;
+      const abs = Math.abs(micros);
+      const whole = Math.floor(abs / scale);
+      const width = String(scale).length - 1;
+      let frac = String(abs % scale).padStart(width, "0").replace(/0+$/, "");
+      const body = frac ? whole + "." + frac : String(whole);
+      return neg ? "-" + body : body;
+    }
+
+    function amountText(micros) {
+      if (!state.health) return String(micros) + " micros";
+      const coin = state.health.coin;
+      return formatMicros(micros, coin.microsPerCoin) + " " + coin.symbol;
+    }
+
+    function shortId(value) {
+      return value.slice(0, 10) + "…" + value.slice(-4);
+    }
+
+    function renderWallet(slot, wallet) {
+      const box = document.querySelector(slot === "a" ? "#wallet-a" : "#wallet-b");
+      box.hidden = false;
+      const balance = document.createElement("div");
+      balance.className = "balance";
+      balance.id = slot === "a" ? "wallet-a-balance" : "wallet-b-balance";
+      balance.textContent = "…";
+      box.replaceChildren();
+      const title = document.createElement("div");
+      title.textContent = slot === "a" ? "Wallet A" : "Wallet B";
+      const addr = document.createElement("div");
+      addr.id = slot === "a" ? "wallet-a-address" : "wallet-b-address";
+      addr.textContent = wallet.address;
+      const key = document.createElement("div");
+      key.textContent = "test private key " + wallet.privateKey;
+      box.append(title, addr, balance, key);
+      if (slot === "a") {
+        document.querySelector("#faucet-address").value = wallet.address;
+        document.querySelector("#send-key").value = wallet.privateKey;
+        document.querySelector("#faucet-a").disabled = false;
+      }
+      if (slot === "b") {
+        document.querySelector("#send-to").value = wallet.address;
+      }
+    }
+
+    async function refreshBalance(slot, wallet) {
+      const data = await api("/address/" + encodeURIComponent(wallet.address));
+      const el = document.querySelector(slot === "a" ? "#wallet-a-balance" : "#wallet-b-balance");
+      if (el) el.textContent = amountText(data.balanceMicros) + " · nonce " + data.nonce;
+    }
+
+    async function refreshTxs() {
+      const data = await api("/txs?limit=12");
+      const body = document.querySelector("#tx-rows");
+      body.replaceChildren();
+      document.querySelector("#tx-empty").hidden = data.txs.length > 0;
+      for (const tx of data.txs) {
+        const row = document.createElement("tr");
+        const when = new Date(tx.timestamp).toISOString().replace("T", " ").slice(0, 19);
+        for (const text of [when, tx.from, tx.to, amountText(tx.amount), tx.id]) {
+          const cell = document.createElement("td");
+          const code = document.createElement("code");
+          code.textContent = text === tx.from || text === tx.to || text === tx.id ? shortId(text) : text;
+          if (text === tx.id) code.title = tx.id;
+          if (text === tx.from || text === tx.to) code.title = text;
+          cell.append(code);
+          row.append(cell);
+        }
+        body.append(row);
+      }
+      if (state.a) await refreshBalance("a", state.a);
+      if (state.b) await refreshBalance("b", state.b);
+    }
+
+    async function create(slot) {
+      const wallet = await api("/wallets", { method: "POST" });
+      state[slot] = wallet;
+      renderWallet(slot, wallet);
+      setStatus((slot === "a" ? "Wallet A" : "Wallet B") + " created. Test key only.", true);
+      await refreshTxs();
+    }
+
+    async function drip(address) {
+      const tx = await api("/faucet", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ address }),
+      });
+      setStatus("Faucet sent " + amountText(tx.amount) + ".", true);
+      await refreshTxs();
+    }
+
+    document.querySelector("#create-a").addEventListener("click", () => create("a").catch((error) => setStatus(error.message)));
+    document.querySelector("#create-b").addEventListener("click", () => create("b").catch((error) => setStatus(error.message)));
+    document.querySelector("#faucet-a").addEventListener("click", () => {
+      if (!state.a) return;
+      drip(state.a.address).catch((error) => setStatus(error.message));
+    });
+    document.querySelector("#faucet-go").addEventListener("click", () => {
+      drip(document.querySelector("#faucet-address").value.trim()).catch((error) => setStatus(error.message));
+    });
+    document.querySelector("#send-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const privateKey = document.querySelector("#send-key").value.trim();
+      const to = document.querySelector("#send-to").value.trim();
+      const coins = document.querySelector("#send-amount").value.trim();
+      if (!/^[1-9][0-9]*$/.test(coins)) {
+        setStatus("Enter a positive whole number of test coins.");
+        return;
+      }
+      api("/transfer", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ privateKey, to, amountCoins: Number(coins) }),
+      }).then(async (tx) => {
+        setStatus("Sent " + amountText(tx.amount) + ".", true);
+        await refreshTxs();
+      }).catch((error) => setStatus(error.message));
+    });
+    document.querySelector("#lookup-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const address = document.querySelector("#lookup-address").value.trim();
+      api("/address/" + encodeURIComponent(address)).then((data) => {
+        document.querySelector("#lookup-result").textContent =
+          data.address + " · " + amountText(data.balanceMicros) + " · nonce " + data.nonce;
+      }).catch((error) => setStatus(error.message));
+    });
+    document.querySelector("#refresh").addEventListener("click", () => {
+      refreshTxs().catch((error) => setStatus(error.message));
+    });
+
+    api("/health").then(async (health) => {
+      state.health = health;
+      document.querySelector("#coin-line").textContent =
+        health.coin.name + " (" + health.coin.symbol + ") · " +
+        health.coin.microsPerCoin + " micros = 1 " + health.coin.symbol +
+        " · faucet " + health.faucetAddress;
+      document.querySelector("#faucet-help").textContent =
+        "Each drip sends " + amountText(health.coin.faucetDripMicros) +
+        ". One drip per address every " + health.coin.faucetCooldownSeconds + " seconds.";
+      document.title = "Minerva · " + health.coin.name;
+      await refreshTxs();
+    }).catch((error) => setStatus(error.message));
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "Coin",
+  "symbol": "COIN",
+  "microsPerCoin": 1000000,
+  "blockRewardCoins": 50,
+  "faucetDripCoins": 100,
+  "genesisCoins": 1000000,
+  "virtualLiquidityCoins": 1000,
+  "faucetCooldownMs": 60000,
+  "faucetPrivateKey": "ac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
+  "note": "Test network only. This faucet private key is public and controls test coins only."
+}

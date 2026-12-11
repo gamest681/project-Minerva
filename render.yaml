@@ -1,0 +1,14 @@
+# Minerva test network demo. Test coins only. Not real money.
+services:
+  - type: web
+    name: minerva
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"

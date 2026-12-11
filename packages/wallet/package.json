@@ -1,0 +1,35 @@
+{
+  "name": "@minerva/wallet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Minerva test network wallets, signed transfers, faucet, and explorer JSON.",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "dev": "tsx src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "tsc -p tsconfig.json --noEmit && tsx --test test/*.test.ts",
+    "wallet": "tsx src/cli.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@noble/curves": "1.9.7",
+    "@noble/hashes": "1.8.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.21",
+    "tsx": "4.20.3",
+    "typescript": "5.8.3"
+  }
+}
