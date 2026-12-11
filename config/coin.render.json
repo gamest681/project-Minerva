@@ -1,0 +1,15 @@
+{
+  "name": "Coin",
+  "symbol": "COIN",
+  "microsPerCoin": 1000000,
+  "blockRewardCoins": 50,
+  "faucetCoins": 1000000,
+  "genesisCoins": 1000000,
+  "faucetDripCoins": 5000,
+  "virtualReserveCoins": 1000,
+  "virtualLiquidityCoins": 1000,
+  "faucetCooldownSeconds": 60,
+  "faucetCooldownMs": 60000,
+  "faucetPrivateKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "note": "TEST NETWORK ONLY. This faucet private key is published for the Minerva test network demo. It is not a secret. Test coins only. Not real money. The Render drip is larger so a new visitor wallet can try the quick buy sizes."
+}

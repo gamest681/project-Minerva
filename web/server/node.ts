@@ -81,17 +81,20 @@ function cleanDescription(value: unknown): string {
   return value.trim();
 }
 
+const DATA_IMAGE = /^data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/]+=*$/;
+
 function cleanImage(value: unknown): string {
   if (value === undefined || value === null || value === '') return '';
-  if (typeof value !== 'string' || value.length > 400) throw new HttpError(400, 'Image URL is too long');
+  if (typeof value !== 'string' || value.length > 180_000) throw new HttpError(400, 'Image URL is too long');
+  if (DATA_IMAGE.test(value)) return value;
   let url: URL;
   try {
     url = new URL(value);
   } catch {
-    throw new HttpError(400, 'Image URL must be an http(s) URL');
+    throw new HttpError(400, 'Image URL must be an http(s) URL or an image data URL');
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-    throw new HttpError(400, 'Image URL must be an http(s) URL');
+    throw new HttpError(400, 'Image URL must be an http(s) URL or an image data URL');
   }
   return value;
 }

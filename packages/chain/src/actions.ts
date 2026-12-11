@@ -4,9 +4,9 @@ import { faucetDripMicros, type CoinConfig } from "./config.js";
 import { addressFromPublicKey, publicKeyFromPrivate } from "./crypto.js";
 import {
   MAX_DESCRIPTION_LENGTH,
-  MAX_IMAGE_LENGTH,
   MAX_NAME_LENGTH,
   MAX_SHARE_SUPPLY,
+  checkImageUrl,
   signAction,
   signTransfer,
   type Tx,
@@ -67,14 +67,9 @@ function cleanDescription(value: unknown): string {
 
 function cleanImage(value: unknown): string {
   if (value === undefined || value === null || value === "") return "";
-  if (typeof value !== "string" || value.length > MAX_IMAGE_LENGTH) throw new ActionError("Image URL is too long");
-  let url: URL;
-  try {
-    url = new URL(value);
-  } catch {
-    throw new ActionError("Image URL must be an http(s) URL");
-  }
-  if (url.protocol !== "http:" && url.protocol !== "https:") throw new ActionError("Image URL must be an http(s) URL");
+  if (typeof value !== "string") throw new ActionError("Image URL must be an http(s) URL or an image data URL");
+  const error = checkImageUrl(value);
+  if (error) throw new ActionError(error);
   return value;
 }
 

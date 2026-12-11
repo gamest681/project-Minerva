@@ -5,8 +5,24 @@ const TX_KEYS = new Set(["amount", "from", "to", "nonce", "timestamp", "publicKe
 
 export const MAX_NAME_LENGTH = 60;
 export const MAX_DESCRIPTION_LENGTH = 280;
-export const MAX_IMAGE_LENGTH = 400;
+export const MAX_IMAGE_LENGTH = 180_000;
 export const MAX_SHARE_SUPPLY = 1_000_000;
+
+const DATA_IMAGE = /^data:image\/(?:png|jpeg|jpg|webp|gif|svg\+xml);base64,[A-Za-z0-9+/]+=*$/;
+
+/** Empty, http(s), or a compressed image data URL. Returns an error string when the value cannot be stored. */
+export function checkImageUrl(value: string): string | null {
+  if (value.length > MAX_IMAGE_LENGTH) return "Image URL is too long";
+  if (value === "") return null;
+  if (DATA_IMAGE.test(value)) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return "Image URL must be an http(s) URL or an image data URL";
+    return null;
+  } catch {
+    return "Image URL must be an http(s) URL or an image data URL";
+  }
+}
 
 type SignedBase = {
   from: string;
@@ -193,14 +209,7 @@ const ACTION_FIELDS: Record<string, readonly string[]> = {
 };
 
 function validImageUrl(value: string): boolean {
-  if (value.length > MAX_IMAGE_LENGTH) return false;
-  if (value === "") return true;
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
+  return checkImageUrl(value) === null;
 }
 
 function textField(value: unknown, max: number, emptyOk: boolean): string | null {

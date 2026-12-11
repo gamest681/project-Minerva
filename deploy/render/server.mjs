@@ -252,6 +252,18 @@ function shutdown(signal) {
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 
+try {
+  const { seedTrenches } = await import('./seed.mjs');
+  await seedTrenches({
+    dataRoot,
+    coinConfig,
+    rpcPorts: NODES.map((spec) => spec.rpc),
+  });
+} catch (error) {
+  console.error(`[seed] failed: ${error instanceof Error ? error.stack ?? error.message : error}`);
+  process.exit(1);
+}
+
 for (const spec of NODES) startNode(spec);
 
 server.on('error', (error) => {

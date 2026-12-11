@@ -35,7 +35,9 @@ docker compose up --build
 | Node | http://127.0.0.1:3002 |
 | Node | http://127.0.0.1:3003 |
 
-Open the web app. Every page says this is a test network demo and the coins are test coins.
+Open the web app. The home screen is **Trenches**: three lanes of NFT share markets (Fresh Drops, Final Stretch, and Graduated). Quick Buy spends test coins from the browser wallet. A footer on every page says this is a test network demo and the coins are test coins.
+
+On Render, an empty chain is seeded at boot with sample NFTs and trades so those lanes are already populated. Seeding is skipped when the chain already has blocks.
 
 The nodes do not mine until you click Mine, or until you mint, trade, or use a shop. Those actions sign a transaction and mine it into a block. The other nodes copy that block when it is the longest valid chain.
 

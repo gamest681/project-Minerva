@@ -29,7 +29,7 @@ export function createApp(node: DemoNode) {
   const app = express();
   app.disable('x-powered-by');
   app.use(cors());
-  app.use(express.json({ limit: '32kb' }));
+  app.use(express.json({ limit: '2mb' }));
 
   app.get('/', route((_req, res) => {
     res.json({

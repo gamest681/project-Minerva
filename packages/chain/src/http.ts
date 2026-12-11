@@ -116,7 +116,7 @@ function readJson(req: http.IncomingMessage): Promise<unknown> {
     let size = 0;
     req.on("data", (chunk: Buffer) => {
       size += chunk.length;
-      if (size > 1_000_000) {
+      if (size > 2_000_000) {
         reject(new Error("body too large"));
         req.destroy();
         return;
