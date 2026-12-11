@@ -1,0 +1,37 @@
+{
+  "name": "@minerva/chain",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Minerva test network node: blocks, mempool, proof of work, and peer sync.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/cli.js",
+    "dev": "node --import tsx src/cli.ts",
+    "test": "node --import tsx --test test/*.test.ts",
+    "faucet-address": "node --import tsx src/cli.ts --print-faucet"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@noble/curves": "1.9.1",
+    "@noble/hashes": "1.8.0",
+    "minerva-shares": "0.0.1",
+    "ws": "8.18.3"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.3",
+    "@types/ws": "8.18.1",
+    "tsx": "4.20.3",
+    "typescript": "5.8.3"
+  }
+}

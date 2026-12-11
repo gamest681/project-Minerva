@@ -1,0 +1,98 @@
+# Minerva test network. Test coins only. Not real money.
+# Three peer nodes plus the web app. Nodes do not mine until you ask.
+services:
+  node1:
+    build:
+      context: .
+      dockerfile: packages/chain/Dockerfile
+    environment:
+      RPC_PORT: "3001"
+      P2P_PORT: "4001"
+      PEERS: "ws://node2:4002,ws://node3:4003"
+      DATA_DIR: /data
+      COIN_CONFIG: /app/config/coin.json
+      AUTO_MINE: "false"
+    ports:
+      - "3001:3001"
+      - "4001:4001"
+    volumes:
+      - node1-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+process.env.RPC_PORT+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  node2:
+    build:
+      context: .
+      dockerfile: packages/chain/Dockerfile
+    environment:
+      RPC_PORT: "3002"
+      P2P_PORT: "4002"
+      PEERS: "ws://node1:4001,ws://node3:4003"
+      DATA_DIR: /data
+      COIN_CONFIG: /app/config/coin.json
+      AUTO_MINE: "false"
+    ports:
+      - "3002:3002"
+      - "4002:4002"
+    volumes:
+      - node2-data:/data
+    restart: unless-stopped
+    depends_on:
+      - node1
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+process.env.RPC_PORT+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  node3:
+    build:
+      context: .
+      dockerfile: packages/chain/Dockerfile
+    environment:
+      RPC_PORT: "3003"
+      P2P_PORT: "4003"
+      PEERS: "ws://node1:4001,ws://node2:4002"
+      DATA_DIR: /data
+      COIN_CONFIG: /app/config/coin.json
+      AUTO_MINE: "false"
+    ports:
+      - "3003:3003"
+      - "4003:4003"
+    volumes:
+      - node3-data:/data
+    restart: unless-stopped
+    depends_on:
+      - node1
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+process.env.RPC_PORT+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    ports:
+      - "5173:5173"
+    depends_on:
+      node1:
+        condition: service_healthy
+      node2:
+        condition: service_healthy
+      node3:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  node1-data:
+  node2-data:
+  node3-data:

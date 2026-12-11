@@ -1,0 +1,12 @@
+{
+  "name": "Coin",
+  "symbol": "COIN",
+  "microsPerCoin": 1000000,
+  "blockRewardCoins": 50,
+  "genesisFaucetCoins": 1000000,
+  "faucetDripCoins": 100,
+  "faucetCooldownSeconds": 60,
+  "faucetPrivateKey": "0000000000000000000000000000000000000000000000000000000000000001",
+  "testOnly": true,
+  "note": "TEST ONLY. Published faucet private key for the Minerva test network demo. Not a secret. No real value."
+}

@@ -1,0 +1,28 @@
+{
+  "name": "minerva-shares",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Minerva test network NFT minting and integer constant-product share trading.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "test": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json && tsx --test test/market.test.ts test/config.test.ts",
+    "demo": "tsx src/demo.ts",
+    "build": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3"
+  }
+}
